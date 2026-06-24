@@ -86,9 +86,8 @@ class ParameterBindingSpec extends AbstractMicronautSpec {
         HttpMethod.GET  | '/parameter/queryName/Fr%20ed'                  | "Parameter Value: Fr ed"    | HttpStatus.OK
         HttpMethod.POST | '/parameter/query?name=Fr%20ed'                 | "Parameter Value: Fr ed"    | HttpStatus.OK
         HttpMethod.GET  | '/parameter/arrayStyle?param[]=a&param[]=b&param[]=c' | "Parameter Value: [a, b, c]"    | HttpStatus.OK
-
-        HttpMethod.GET  | '/parameter/query-object?age=30&title=JavaBook&author=JavaAuthor' | "Parameter Value: 30 JavaBook" | HttpStatus.OK
-        HttpMethod.GET  | '/parameter/query-object?age=30'                | "Parameter Value: 30 null"  | HttpStatus.OK
+        HttpMethod.GET  | '/parameter/query-object?age=30&title=JavaBook&author=JavaAuthor&extra_details=Details' | "Parameter Value: 30 JavaBook Details" | HttpStatus.OK
+        HttpMethod.GET  | '/parameter/query-object?age=30'                | "Parameter Value: 30 null null"  | HttpStatus.OK
         HttpMethod.GET  | '/parameter/query-object-nullable'              | "null"                      | HttpStatus.OK
         HttpMethod.GET  | '/parameter/query-record?page=1&size=123' | "Parameter Value: 1 123" | HttpStatus.OK
     }
@@ -334,7 +333,7 @@ class ParameterBindingSpec extends AbstractMicronautSpec {
 
         @Get('/query-object')
         String queryObject(@QueryValue Book book) {
-            "Parameter Value: $book.age $book.title"
+            "Parameter Value: $book.age $book.title $book.extraDetails"
         }
 
         @Get("/query-object-nullable")
@@ -353,14 +352,22 @@ class ParameterBindingSpec extends AbstractMicronautSpec {
 
             private String title
             private String author
+            private String extraDetails
             private int age
 
             Book(@JsonProperty("title") String title,
                  @JsonProperty("age") Integer age,
-                 @JsonProperty("author") @Nullable String author) {
+                 @JsonProperty("author") @Nullable String author,
+                 @JsonProperty("extra_details") @Nullable String extraDetails
+                ) {
                 this.age = age
                 this.title = title
                 this.author = author
+                this.extraDetails = extraDetails
+            }
+
+            String getExtraDetails() {
+                return extraDetails
             }
 
             String getTitle() {
